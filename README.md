@@ -89,13 +89,13 @@ npm run verify
 npm run build
 ```
 
-The verify command launches an isolated MongoDB and runs nine validation tests plus one integration test covering the full API lifecycle, stored values, invalid IDs, missing records and clearing an appointment. Plain npm test runs the validation tests and skips database integration unless TEST_MONGODB_URI is set in the shell. Integration uses a unique test collection and drops it at the end.
+The verify command launches an isolated MongoDB and runs nine validation tests plus one integration test with a nested non-JSON DELETE regression check covering the full API lifecycle, stored values, invalid IDs, missing records and clearing an appointment. Plain npm test runs the validation tests and skips database integration unless TEST_MONGODB_URI is set in the shell. Integration uses a unique test collection and drops it at the end.
 
 During browser testing, DELETE failed with 415. The original middleware required JSON even for bodyless deletes. The request check now applies only to methods carrying JSON. The regression test sends an empty DELETE and verifies that the record disappears. See [testing notes](docs/TESTING.md).
 
 ## AI development experience
 
-The initial implementation and test scaffolding were assisted by ChatGPT Codex. Code0-specific review and testing are pending. The [development log](docs/CODE0.md) contains three planned checks and fields for actual observations. The Flask QA exercise is separate from this project.
+The initial implementation and test scaffolding were assisted by ChatGPT Codex. Code0 reviewed DELETE handling and suggested a non-JSON regression test. The added check verifies 204, database removal and 404 on repeat. The [development log](docs/CODE0.md) records this review and two planned follow-ups. The Flask QA exercise is separate from this project.
 
 ## Limitations
 

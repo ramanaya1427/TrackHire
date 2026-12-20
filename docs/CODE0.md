@@ -1,15 +1,16 @@
 # Code0 development log
 
-These checks are planned. Record the provider, date, actual guidance, verification and outcome after each run. Paste each prompt separately into the CodeZero extension in the TrackHire workspace. Save screenshots without personal details or credentials. Do not include a suggestion as completed work until you have checked it.
+The first review used Code0 in VS Code with OpenRouter Free on 20 December 2026. The remaining two checks are planned.
 
 ## 1. Review the delete endpoint
 
-> Read server/api.js, src/api.js and test/app.test.js. Explain why a bodyless DELETE could return 415 with a global JSON check. Does this implementation prevent that regression? Cite the relevant checks and suggest one extra regression test. Reply in under 100 words. Do not change files.
+> Inspect server/api.js, src/api.js and test/app.test.js. Explain why a DELETE request without a JSON body could previously return HTTP 415. Verify whether the current implementation handles this issue and suggest one additional regression test.
 
-Verify by running npm run verify and checking the DELETE response and subsequent collection count. Also try cancelling and confirming deletion in the browser.
+**Code0 guidance.** The JSON requirement applies to POST, PUT and PATCH. Code0 suggested testing DELETE with a text/plain body. The original empty-body fix predated this review.
 
-- Code0 guidance and evidence — pending
-- Independent check and outcome — pending
+**Independent check.** The client omits the DELETE body. The server checks the ID and uses findByIdAndDelete. The original integration test already covered deletion without a body. The new subtest creates a separate document and sends a non-JSON body. It requires 204 with an empty response, verifies the document is gone and requires 404 for the same request repeated. Accepting either status on the first request would hide an incorrect deletion.
+
+**Outcome.** The expanded suite passed all 11 checks on Linux with a temporary MongoDB instance. No production change was needed. The original 10-test suite also passed on Windows.
 
 ## 2. Review a React state transition
 

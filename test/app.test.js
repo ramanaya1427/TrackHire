@@ -91,5 +91,28 @@ test(
     assert.equal(await Model.countDocuments(), 0);
     assert.equal((await send("DELETE", entry._id)).status, 404);
     assert.equal((await send("PUT", entry._id, valid)).status, 404);
+
+    await t.test(
+      "text/plain DELETE removes an existing record and returns 404 on retry",
+      async () => {
+        const record = await Model.create(valid);
+        const url =
+          "http://127.0.0.1:" +
+          server.address().port +
+          "/api/applications/" +
+          record.id;
+        const remove = () =>
+          fetch(url, {
+            method: "DELETE",
+            headers: { "Content-Type": "text/plain" },
+            body: "ignored by the delete endpoint",
+          });
+        const response = await remove();
+        assert.equal(response.status, 204);
+        assert.equal(await response.text(), "");
+        assert.equal(await Model.findById(record.id), null);
+        assert.equal((await remove()).status, 404);
+      },
+    );
   },
 );

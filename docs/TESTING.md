@@ -4,7 +4,7 @@ The packaged baseline was exercised on Linux with Node 24 and Chromium. This rec
 
 | Check | Observed |
 | --- | --- |
-| npm run verify | 10 passed, 0 failed, 0 skipped against temporary MongoDB 7.0.28. |
+| npm run verify | 11 passed including the non-JSON DELETE subtest, 0 failed, 0 skipped against temporary MongoDB 7.0.28. |
 | npm run build | Vite generated the production assets. |
 | Seeding | Added 12 fictional roles. A second run left the existing collection intact. |
 | Search, pagination, filter | Advanced and returned between pages. The Offer filter found two sample roles. A company search found the added role. |
