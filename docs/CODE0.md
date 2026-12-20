@@ -1,6 +1,6 @@
 # Code0 development log
 
-The first review used Code0 in VS Code with OpenRouter Free on 20 December 2026. The remaining two checks are planned.
+Three reviews in the Code0 VS Code extension on 20 December 2026 informed the following decisions.
 
 ## 1. Review the delete endpoint
 
@@ -10,22 +10,24 @@ The first review used Code0 in VS Code with OpenRouter Free on 20 December 2026.
 
 **Independent check.** The client omits the DELETE body. The server checks the ID and uses findByIdAndDelete. The original integration test already covered deletion without a body. The new subtest creates a separate document and sends a non-JSON body. It requires 204 with an empty response, verifies the document is gone and requires 404 for the same request repeated. Accepting either status on the first request would hide an incorrect deletion.
 
-**Outcome.** The expanded suite passed all 11 checks on Linux with a temporary MongoDB instance. No production change was needed. The original 10-test suite also passed on Windows.
+**Outcome.** The expanded suite passed all 11 checks on Linux with a temporary MongoDB instance. No production change was needed. The same 11 checks passed on Windows. [Code0 response](code0/delete.png)
 
-## 2. Review a React state transition
+## 2. Trace the change from Interview to Offer
 
-> Trace the change from Interview to Offer through src/Editor.jsx, server/api.js and src/main.jsx. Identify what value is saved for the interview time and how Up next changes. Suggest one edge case to test. Under 100 words. Do not change files.
+**Question.** What happens to the appointment, dashboard totals and upcoming interviews when an interview turns into an offer?
 
-Schedule a role, change it to Offer and reload. Find the role again and select Interview without saving. Inspect whether the time is blank. Test the proposed edge case too.
+**Code0 guidance.** Code0 traced the save from the editor to MongoDB and back to React. It also flagged the risk of overwriting newer edits from a second tab. [Code0 response](code0/workflow.png)
 
-- Code0 guidance and evidence — pending
-- Independent check and outcome — pending
+**Independent check.** In `src/Editor.jsx`, a stage other than Interview sends `interview: null`. In `server/api.js`, the PUT handler saves this value with `$set`. The field stays in MongoDB with a null value. In `src/main.jsx`, the saved entry replaces the previous one by ID. React counts stages again and filters upcoming appointments by time.
 
-## 3. Add a validation boundary test
+**Outcome.** The browser check confirmed that reopening the saved offer and selecting Interview showed a blank time. The integration test also checks appointment clearing. A scheduled role moving to Offer reduces Interviews by one, increases Offers by one and leaves the total unchanged. Version checks for simultaneous edits remain a possible improvement.
 
-> Inspect shared.js and test/app.test.js. Propose one small node:test case for exactly 2,000 versus 2,001 note characters. Use the existing test style. Return only the test snippet in chat. Do not edit files.
+## 3. Test both sides of the notes limit
 
-Read the proposed code. Check that it uses the existing valid fixture and the correct success value. Add the reviewed test in test/app.test.js, run npm run verify, record the actual count and update the README.
+**Question.** Does the suite cover both 2,000 and 2,001 characters?
 
-- Code0 guidance and evidence — pending
-- Independent check and outcome — pending
+**Code0 guidance.** Code0 found only a rejection test and suggested a pair of boundary checks. [Analysis](code0/boundary.png) · [Suggested tests](code0/snippet.png)
+
+**Independent check.** In `shared.js`, the notes limit is 2,000 and the comparison is strictly greater than the limit. Validation returns undefined on success. The existing table in `test/app.test.js` already supplied 2,001 characters.
+
+**Outcome.** The new test accepts exactly 2,000 characters. The existing rejection case now has a descriptive name. Changing the comparison to greater than or equal would break the new test. All 12 checks passed with temporary MongoDB.

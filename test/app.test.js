@@ -12,13 +12,15 @@ const valid = {
 };
 test("accepts a complete application", () =>
   assert.equal(validate(valid), undefined));
+test("accepts notes at the 2,000-character limit", () =>
+  assert.equal(validate({ ...valid, notes: "x".repeat(2000) }), undefined));
 for (const [name, bad] of Object.entries({
   whitespace: { role: "   " },
   type: { company: [] },
   date: { applied: "2025-02-30" },
   future: { applied: "2999-02-01" },
   stage: { stage: "New" },
-  length: { notes: "x".repeat(2001) },
+  "notes with 2,001 characters": { notes: "x".repeat(2001) },
   mismatch: { interview: new Date().toISOString() },
   beforeApplication: {
     stage: "Interview",

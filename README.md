@@ -89,14 +89,20 @@ npm run verify
 npm run build
 ```
 
-The verify command launches an isolated MongoDB and runs nine validation tests plus one integration test with a nested non-JSON DELETE regression check covering the full API lifecycle, stored values, invalid IDs, missing records and clearing an appointment. Plain npm test runs the validation tests and skips database integration unless TEST_MONGODB_URI is set in the shell. Integration uses a unique test collection and drops it at the end.
+The verify command launches an isolated MongoDB and runs ten validation tests plus one integration test with a nested non-JSON DELETE regression check covering the full API lifecycle, stored values, invalid IDs, missing records and clearing an appointment. Plain npm test runs the validation tests and skips database integration unless TEST_MONGODB_URI is set in the shell. Integration uses a unique test collection and drops it at the end.
 
 During browser testing, DELETE failed with 415. The original middleware required JSON even for bodyless deletes. The request check now applies only to methods carrying JSON. The regression test sends an empty DELETE and verifies that the record disappears. See [testing notes](docs/TESTING.md).
 
 ## AI development experience
 
-The initial implementation and test scaffolding were assisted by ChatGPT Codex. Code0 reviewed DELETE handling and suggested a non-JSON regression test. The added check verifies 204, database removal and 404 on repeat. The [development log](docs/CODE0.md) records this review and two planned follow-ups. The Flask QA exercise is separate from this project.
+ChatGPT Codex assisted with implementation, tests and documentation. Three Code0 reviews in VS Code helped refine the project.
+
+1. **DELETE handling** — Added a non-JSON request check that verifies deletion and a 404 on retry.
+2. **Interview scheduling** — Traced the change to Offer across React, Express and MongoDB and checked that the old appointment clears.
+3. **Notes validation** — Added the missing acceptance test for 2,000 characters alongside the existing 2,001-character rejection case.
+
+See the [development log](docs/CODE0.md) for screenshots, independent checks and outcomes.
 
 ## Limitations
 
-TrackHire is a single-user local app without accounts or access controls. Keep the server on loopback. The application assumes the browser and local server share a time zone. Filtering and pagination run in the browser, which suits a personal list. Only one interview time per application is stored. Reminders appear inside the app. No email or calendar notifications are sent.
+TrackHire is a single-user local app without accounts or access controls. Keep the server on loopback. The application assumes the browser and local server share a time zone. Filtering and pagination run in the browser, which suits a personal list. Only one interview time per application is stored. Reminders appear inside the app. No email or calendar notifications are sent. Saving an older copy in a second tab can overwrite newer changes.
